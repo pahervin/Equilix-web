@@ -1,6 +1,6 @@
 {
     "api": {
-        "url_base": "http://localhost:7890/equilix_api",
+        "url_base": "http://192.168.1.28:7890/equilix_api",
         "endpoints": {
             "etat_global": "/etat/global",
             "datation_puissance": "/puissance/datation",
@@ -9,7 +9,9 @@
             "energies_instantanees": "/energie/instantanee/toutes",
             "energie_estimee": "/energie/estimee/toutes",
             "dernieres_energies": "/energie/dernieres",
-            "planification_eau_chaude": "/eau_chaude/planifiee/toutes"
+            "planification_eau_chaude": "/eau_chaude/planifiee/toutes",
+            "configuration_toutes": "/configuration/toutes",
+            "configuration_valeur": "/configuration/valeur"
         },
         "timeout": 5,
         "intervalle_instantane_ms": 10000,
@@ -37,8 +39,9 @@
     },
     "affichage": {
         "prefixe_url_appli": "/equilix",
-        "titre": "Equilix - Suivi",
+        "titre": "Equilix",
         "logo": "logo_equilix.svg",
+        "prefixe_message_erreur": "Saisie invalide",
         "logo_hauteur_px": 72,
         "hauteur_graphe_haut_vh": 42,
         "hauteur_graphe_bas_vh": 42,

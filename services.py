@@ -1,7 +1,9 @@
 # services.py
 import requests
-from configuration import URL_API_BASE, ENDPOINTS, TIMEOUT_API
 from datetime import datetime
+import re
+from configuration import URL_API_BASE, ENDPOINTS, TIMEOUT_API
+
 
 def secondes_vers_hhmm(secondes_str):
     """Convertit une chaîne de secondes depuis minuit en HH:mm."""
@@ -115,4 +117,53 @@ def obtenir_planification_eau_chaude():
             {"horodatage": secondes_vers_hhmm(cle), "temperature": valeur}
             for cle, valeur in donnees.items()
         ]
-    
+
+def obtenir_configuration_toutes():
+    """
+    Récupère toutes les données de configuration.
+    L'API fournit un dictionnaire à 3 niveaux :
+    - Niveau 1 : catégorie (regroupement d'éléments)
+    - Niveau 2 : élément de configuration (clé = nom)
+    - Niveau 3 : descripteur de l'élément :
+      { "valeur": ..., "unite": ..., "type": "str"|"int"|"float",
+        "format": "...", "info": "...", "modifiable": true|false }
+    """
+    donnees = _appeler(ENDPOINTS["configuration_toutes"])
+    return donnees if isinstance(donnees, dict) else {}
+
+def message_erreur_saisie(prefixe, modele):
+    """Message d'erreur : préfixe (configuration) suivi du modèle de l'élément."""
+    return f"{prefixe} [{modele}]" if modele else prefixe
+
+def valider_valeur_configuree(texte, format_configuration):
+    """
+    Valide une saisie directement avec le FORMAT de l'élément
+    (le format est un motif d'expression régulière fourni par l'API).
+    Retourne (valide: bool, valeur|None, message_erreur|None).
+    - Format absent : toute saisie est acceptée.
+    - La valeur est transmise telle quelle (chaîne de caractères).
+    """
+    if texte is None:
+        return False, None, "Saisie vide"
+
+    texte_propre = str(texte).strip()
+
+    if not format_configuration:
+        return True, texte_propre, None          # Pas de format : pas de contrainte
+
+    try:
+        if re.fullmatch(format_configuration, texte_propre):
+            return True, texte_propre, None
+        return False, None, f"Format attendu : {format_configuration}"
+    except re.error:
+        # Format de l'API invalide : ne pas bloquer la saisie
+        return True, texte_propre, None
+
+def envoyer_configuration_valeur(nom_categorie, nom_element, valeur):
+    """Transmet individuellement une valeur modifiée et validée."""
+    reponse = requests.post(
+        URL + ENDPOINTS["configuration_valeur"],
+        json={"categorie": nom_categorie, "element": nom_element, "valeur": valeur},
+        timeout=5
+    )
+    reponse.raise_for_status()

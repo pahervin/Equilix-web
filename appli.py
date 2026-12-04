@@ -12,6 +12,10 @@ from services import (
 
 from page_etat import mettre_a_jour_etat_global
 from page_supervision import layout_tableau_de_bord
+from page_configuration import (
+    mettre_a_jour_configuration,
+    # transmettre_modification
+)
 
 app = dash.Dash(__name__, suppress_callback_exceptions=True, assets_folder='assets', routes_pathname_prefix='/equilix/')
 server = app.server
@@ -19,6 +23,7 @@ server = app.server
 PREFIXE_URL = AFFICHAGE.get("prefixe_url_appli", "").rstrip("/")
 # Chemins absolus de l'application (préfixe inclus)
 URL_TABLEAU_DE_BORD = f"{PREFIXE_URL}/suivi"
+URL_CONFIGURATION = f"{PREFIXE_URL}/configuration"
 URL_ETAT_GLOBAL = f"{PREFIXE_URL}/"
 
 LOGO = AFFICHAGE.get("logo")
@@ -62,6 +67,17 @@ app.layout = html.Div([
                 }),
                 href=URL_TABLEAU_DE_BORD, refresh=False
             ),
+            # Bouton d'appel de la page de configuration
+            dcc.Link(
+                html.Button("Configuration", style={
+                    "padding": "6px 14px", "fontSize": "13px",
+                    "backgroundColor": "white",
+                    "border": "1px solid " + COULEURS["grille"],
+                    "borderRadius": "6px", "cursor": "pointer",
+                    "float": "right", "marginLeft": "8px"
+                }),
+                href=URL_CONFIGURATION, refresh=False
+            ),
         ], style={
             "marginLeft": "auto",           # <-- Alignement à droite
             "display": "flex", "alignItems": "center"
@@ -86,10 +102,15 @@ app.layout = html.Div([
 # =============================================
 # Routage : sélectionne la page selon l'URL
 # =============================================
-@callback(Output("conteneur-page", "children"), Input("url", "pathname"))
+@callback(
+    Output("conteneur-page", "children"),
+    Input("url", "pathname")
+)
 def afficher_page(pathname):
     if pathname == URL_ETAT_GLOBAL:
         return html.Div(id="conteneur-etat-global")
+    if pathname == URL_CONFIGURATION:
+        return html.Div(id="conteneur-configuration")
     return layout_tableau_de_bord()
 
 # =============================================
@@ -108,7 +129,7 @@ def afficher_page(pathname):
 )
 def derniere_mise_a_jour(periode):
     heure_maj = obtenir_datation_puissance()
-    return [f"Dernière mise à jour (données : {heure_maj}"]
+    return [f"Dernière mise à jour : {heure_maj}"]
 
 
 # =============================================
