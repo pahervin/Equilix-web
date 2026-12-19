@@ -1,6 +1,6 @@
 {
     "api": {
-        "url_base": "http://192.168.1.28:7890/equilix_api",
+        "url_base": "http://localhost:7890/equilix_api",
         "endpoints": {
             "etat_global": "/etat/global",
             "datation_puissance": "/puissance/datation",
@@ -33,6 +33,8 @@
         "consommee": "#F64D3C7F",
         "puissance_installee": "rgba(200, 200, 200, 0.5)",
         "texte": "#000000",
+        "valeur_valide": "#229954",
+        "valeur_invalide": "#E74C3C",
         "fond_axes": "rgba(0, 0, 0, 0)",
         "grille": "rgba(128, 128, 128, 0.3)",
         "couleur_defaut": "#D9DDDD"
@@ -41,7 +43,7 @@
         "prefixe_url_appli": "/equilix",
         "titre": "Equilix",
         "logo": "logo_equilix.svg",
-        "prefixe_message_erreur": "Saisie invalide",
+        "prefixe_message_erreur": "ex. :",
         "logo_hauteur_px": 72,
         "hauteur_graphe_haut_vh": 42,
         "hauteur_graphe_bas_vh": 42,

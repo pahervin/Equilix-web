@@ -133,7 +133,7 @@ def obtenir_configuration_toutes():
 
 def message_erreur_saisie(prefixe, modele):
     """Message d'erreur : préfixe (configuration) suivi du modèle de l'élément."""
-    return f"{prefixe} [{modele}]" if modele else prefixe
+    return f"{prefixe} {modele}" if modele else prefixe
 
 def valider_valeur_configuree(texte, format_configuration):
     """
@@ -161,9 +161,13 @@ def valider_valeur_configuree(texte, format_configuration):
 
 def envoyer_configuration_valeur(nom_categorie, nom_element, valeur):
     """Transmet individuellement une valeur modifiée et validée."""
-    reponse = requests.post(
-        URL + ENDPOINTS["configuration_valeur"],
+    reponse_api = requests.put(
+        URL_API_BASE + ENDPOINTS["configuration_valeur"],
         json={"categorie": nom_categorie, "element": nom_element, "valeur": valeur},
         timeout=5
     )
-    reponse.raise_for_status()
+    reponse = reponse_api.json()
+    etat:bool = reponse["etat"]
+    message:str = reponse["message"]
+
+    return etat, message

@@ -14,7 +14,6 @@ from page_etat import mettre_a_jour_etat_global
 from page_supervision import layout_tableau_de_bord
 from page_configuration import (
     mettre_a_jour_configuration,
-    # transmettre_modification
 )
 
 app = dash.Dash(__name__, suppress_callback_exceptions=True, assets_folder='assets', routes_pathname_prefix='/equilix/')
