@@ -18,6 +18,7 @@ from services import (
 HAUTEUR_HAUT = AFFICHAGE.get("hauteur_graphe_haut_vh", 42)
 HAUTEUR_BAS = AFFICHAGE.get("hauteur_graphe_bas_vh", 42)
 PERIODE_ESTIMATION_H = AFFICHAGE.get("periode_estimation_h", 0.25)  # 15 minutes
+TEMPERATUE_MAX_ECS = AFFICHAGE.get("temperature_max_ecs", 65)
 CONFIG_GRAPHE = {"displayModeBar": False}
 
 
@@ -182,7 +183,7 @@ def mettre_a_jour_prevision(n):
     # puissances_installees = obtenir_puissances_installees()
     energie_estimee = obtenir_energie_estimee()
     horodatages,energies_produites,energies_prelevees,energies_injectees = obtenir_dernieres_energies()
-    planification_eau_chaude = obtenir_planification_eau_chaude()
+    horodatages_ecs, temperature_ecs = obtenir_planification_eau_chaude()
 
     # Échelle de l'énergie estimée :
     # puissance installée de l'onduleur × période d'échantillonnage (0,25 h)
@@ -191,6 +192,7 @@ def mettre_a_jour_prevision(n):
     energie_max_estimee = puissance_onduleur * PERIODE_ESTIMATION_H
     # Petite marge de 10 % au-dessus du maximum théorique
     plage_energie = [0, energie_max_estimee * 1.1] if energie_max_estimee > 0 else None
+    eau_chaude_min = min(temperature_ecs)
 
     fig_combine = go.Figure()
 
@@ -212,10 +214,10 @@ def mettre_a_jour_prevision(n):
             hovertemplate="%{x} - %{y:,.0f} Wh<extra></extra>"
         ))
 
-    if planification_eau_chaude:
+    if temperature_ecs:
         fig_combine.add_trace(go.Bar(
-            x=[d["horodatage"] for d in planification_eau_chaude],
-            y=[d["temperature"] for d in planification_eau_chaude],
+            x=horodatages_ecs,
+            y=temperature_ecs,
             # mode="lines+markers",
             # line=dict(color=COULEURS["eau_chaude"], width=3),
             # marker=dict(color=COULEURS["eau_chaude"], size=6),
@@ -237,8 +239,8 @@ def mettre_a_jour_prevision(n):
         linecolor=COULEURS["texte"], linewidth=1,
         tickfont=dict(size=10, color=COULEURS["consommee"]),
         showgrid=False,
-        range=[47.0, 65.0],
-        tick0=50.0,
+        range=[eau_chaude_min, TEMPERATUE_MAX_ECS],
+        tick0=eau_chaude_min,
         dtick=5.0
     )
     mise_en_page_combine["margin"]["r"] = 50

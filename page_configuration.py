@@ -134,7 +134,7 @@ def rendre_champ_configuration(nom_categorie, nom_element, descripteur):
     valeur = descripteur.get("valeur")
     unite = descripteur.get("unite", "")
     format_configuration = descripteur.get("format")
-    modele = f"{PREFIXE_MESSAGE_ERREUR} {descripteur.get("modele", "")}"
+    modele = f'{PREFIXE_MESSAGE_ERREUR} {descripteur.get("modele", "")}'
     info = descripteur.get("info", "")
     modifiable = descripteur.get("modifiable", False)
 

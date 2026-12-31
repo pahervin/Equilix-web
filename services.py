@@ -110,13 +110,12 @@ def obtenir_planification_eau_chaude():
     """Récupère la planification de l'eau chaude et convertit les horodatages en HH:mm."""
     donnees = _appeler(ENDPOINTS["planification_eau_chaude"])
     if donnees is None:
-        return []
+        return [],[]
     if isinstance(donnees, dict):
         # Parcours avec Dict.items() : {horodatage: [temperature, puissance]}
-        return [
-            {"horodatage": secondes_vers_hhmm(cle), "temperature": valeur}
-            for cle, valeur in donnees.items()
-        ]
+        horodatages = [secondes_vers_hhmm(cle) for cle in donnees.keys()]
+        temperatures = list(donnees.values())
+        return horodatages, temperatures
 
 def obtenir_configuration_toutes():
     """

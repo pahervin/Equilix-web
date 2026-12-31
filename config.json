@@ -48,6 +48,7 @@
         "hauteur_graphe_haut_vh": 42,
         "hauteur_graphe_bas_vh": 42,
         "energie_max_wh": 55000,
+        "temperature_max_ecs": 80,
         "periode_estimation_h": 0.25
     }
 }
